@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gincana</title>
+    
+    <!-- ========== FAVICON ========== -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%231a237e'/%3E%3Ccircle cx='50' cy='50' r='35' fill='%23ffffff'/%3E%3Ccircle cx='50' cy='50' r='25' fill='%231a237e'/%3E%3Ccircle cx='50' cy='50' r='15' fill='%23ffffff'/%3E%3Ccircle cx='50' cy='50' r='8' fill='%23f44336'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%231a237e'/%3E%3Ccircle cx='50' cy='50' r='35' fill='%23ffffff'/%3E%3Ccircle cx='50' cy='50' r='25' fill='%231a237e'/%3E%3Ccircle cx='50' cy='50' r='15' fill='%23ffffff'/%3E%3Ccircle cx='50' cy='50' r='8' fill='%23f44336'/%3E%3C/svg%3E">
+    
+    <!-- ========== CSS ========== -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- ========== HEADER COM RELÓGIO ========== -->
+        <header class="header no-print">
+            <!-- Relógio - Canto Esquerdo -->
+            <div class="header-clock-wrapper">
+                <div class="header-clock" id="clockDisplay">
+                    <div class="clock-time" id="clockTime">00:00:00</div>
+                    <div class="clock-date" id="clockDate">00/00/0000</div>
+                </div>
+            </div>
+
+            <!-- Título - Centro -->
+            <div class="header-center">
+                <div class="header-title">
+                    <h1><span class="target-icon">🎯</span> Gincana</h1>
+                </div>
+                <div class="header-subtitle">Sua gincana no controle</div>
+            </div>
+
+            <!-- Menu Hambúrguer - Canto Direito -->
+            <div class="menu-container">
+                <button class="menu-toggle" id="menuToggle" onclick="toggleMenu()">
+                    ☰
+                </button>
+                <div class="menu-dropdown" id="menuDropdown">
+                    <button class="btn-print" onclick="imprimirRelatorio()">🖨️ Imprimir Relatório</button>
+                    <button class="btn-history" onclick="abrirHistorico()">📜 Histórico</button>
+                    <div class="divider"></div>
+                    <button class="btn-backup" onclick="fazerBackup()">💾 Fazer Backup</button>
+                    <button class="btn-restore" onclick="abrirRestaurarBackup()">↩️ Restaurar Backup</button>
+                    <button class="btn-export" onclick="exportarDados()">📤 Exportar Dados</button>
+                    <div class="divider"></div>
+                    <button class="btn-reset" onclick="abrirConfirmacaoReset()">🔄 Resetar Gincana</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ========== STATS ========== -->
+        <div class="stats no-print" id="stats">
+            <div class="stat-card">
+                <h3>🏫 Turmas</h3>
+                <div class="number" id="totalTurmas">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>📦 Itens</h3>
+                <div class="number" id="totalItens">0</div>
+            </div>
+            <div class="stat-card clickable" id="leaderCard" onclick="toggleLeader()" title="Clique para mostrar/ocultar a líder">
+                <h3>🏆 Turma Líder</h3>
+                <div class="number" id="turmaLider">🔒 Oculto</div>
+                <div class="leader-hidden" style="display: block;">Oculto</div>
+                <div class="leader-status" id="leaderStatus">🔒 Oculto (clique para mostrar)</div>
+                <div class="click-hint">👆 Clique para mostrar/ocultar</div>
+                <div class="backup-info" id="ultimoBackup">Sem backup</div>
+            </div>
+        </div>
+
+        <!-- ========== PAINEL PRINCIPAL ========== -->
+        <div class="main-panel no-print">
+            <!-- Coluna Esquerda -->
+            <div>
+                <!-- Cadastrar Turma -->
+                <div class="form-card">
+                    <h2>🏫 Cadastrar Turma</h2>
+                    <div class="form-group">
+                        <label>Nome da Turma</label>
+                        <input type="text" id="turmaNome" placeholder="Ex: 3° Ano A">
+                    </div>
+                    <button onclick="cadastrarTurma()">➕ Cadastrar Turma</button>
+                </div>
+
+                <!-- Lista de Turmas -->
+                <div class="collapsible-section">
+                    <div class="collapsible-header" onclick="toggleCollapsible('turmasCollapse')">
+                        <h2>
+                            📋 Turmas Cadastradas
+                            <span class="badge-count" id="turmasCount">0</span>
+                        </h2>
+                        <span class="toggle-icon" id="turmasIcon">▼</span>
+                    </div>
+                    <div class="collapsible-body" id="turmasCollapse">
+                        <div class="turmas-list" id="turmasList">
+                            <p class="empty-message">Nenhuma turma cadastrada ainda</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cadastrar Item -->
+                <div class="form-card" style="margin-top: 20px;">
+                    <h2>📦 Cadastrar Item</h2>
+                    <div class="form-group">
+                        <label>Nome do Item</label>
+                        <input type="text" id="itemNome" placeholder="Ex: Garrafa PET">
+                    </div>
+                    <div class="form-group">
+                        <label>Pontuação</label>
+                        <input type="number" id="itemPontos" placeholder="Ex: 10">
+                    </div>
+                    <button onclick="cadastrarItem()">➕ Cadastrar Item</button>
+                </div>
+
+                <!-- Lista de Itens -->
+                <div class="collapsible-section">
+                    <div class="collapsible-header" onclick="toggleCollapsible('itensCollapse')">
+                        <h2>
+                            📋 Itens Disponíveis
+                            <span class="badge-count" id="itensCount">0</span>
+                        </h2>
+                        <span class="toggle-icon" id="itensIcon">▼</span>
+                    </div>
+                    <div class="collapsible-body" id="itensCollapse">
+                        <div class="items-list" id="itemsList">
+                            <p class="empty-message">Nenhum item cadastrado ainda</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna Direita -->
+            <div>
+                <!-- Registrar Entrega -->
+                <div class="form-card">
+                    <h2>🎁 Registrar Entrega</h2>
+                    <div class="form-group">
+                        <label>Selecione a Turma</label>
+                        <select id="selectTurma">
+                            <option value="">Selecione uma turma</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Selecione o Item</label>
+                        <select id="selectItem">
+                            <option value="">Selecione um item</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantidade</label>
+                        <input type="number" id="quantidade" value="1" min="1">
+                    </div>
+                    <button onclick="registrarEntrega()">✅ Registrar Entrega</button>
+                </div>
+
+                <!-- Ranking -->
+                <div class="form-card" style="margin-top: 20px;">
+                    <h2>🏆 Ranking</h2>
+                    <div class="ranking-wrapper">
+                        <table class="ranking-table" id="rankingTable">
+                            <thead>
+                                <tr>
+                                    <th>Posição</th>
+                                    <th>Turma</th>
+                                    <th>Pontuação</th>
+                                    <th>Itens</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rankingBody">
+                                <tr>
+                                    <td colspan="4" style="text-align: center;">Nenhuma turma cadastrada</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== RELATÓRIO PARA IMPRESSÃO ========== -->
+        <div class="report-section" id="reportSection">
+            <h2>📊 RELATÓRIO DA GINCANA</h2>
+            <p class="report-data" id="reportData">Data: </p>
+            
+            <h3>🏆 RANKING GERAL</h3>
+            <div id="reportRanking"></div>
+            
+            <h3>📦 DETALHAMENTO POR TURMA</h3>
+            <div id="reportDetalhamento"></div>
+            
+            <div class="report-footer">
+                Relatório gerado automaticamente pelo Sistema de Gincana
+            </div>
+        </div>
+
+        <!-- ========== RODAPÉ ========== -->
+        <footer class="footer no-print" id="footer">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    🎯 <span>Gincana</span>
+                </div>
+                <div class="footer-divider"></div>
+                <div class="footer-text">
+                    <span class="highlight">© 2025-<span class="footer-year" id="currentYear">2026</span> Edivaldo Chaves</span><br>
+                    <span style="color: #555;">Sistema de controle de gincanas - Todos os direitos reservados</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ========== MODAIS ========== -->
+    <!-- Modal Itens Entregues -->
+    <div id="modal" class="modal no-print">
+        <div class="modal-content">
+            <span class="close-modal" onclick="fecharModal()">&times;</span>
+            <h3 id="modalTitle">Itens Entregues</h3>
+            <ul class="modal-items" id="modalItems"></ul>
+        </div>
+    </div>
+
+    <!-- Modal Edição -->
+    <div id="editModal" class="modal no-print">
+        <div class="modal-content">
+            <span class="close-modal" onclick="fecharEditModal()">&times;</span>
+            <h3 id="editModalTitle">Editar</h3>
+            <div class="form-group">
+                <label id="editLabel">Nome</label>
+                <input type="text" id="editInput">
+            </div>
+            <div id="editPontosGroup" class="form-group" style="display: none;">
+                <label>Pontuação</label>
+                <input type="number" id="editPontos">
+            </div>
+            <button onclick="salvarEdicao()">💾 Salvar Alterações</button>
+        </div>
+    </div>
+
+    <!-- Modal Histórico -->
+    <div id="historyModal" class="modal no-print">
+        <div class="modal-content">
+            <span class="close-modal" onclick="fecharHistorico()">&times;</span>
+            <h3>📜 Histórico de Entregas</h3>
+            <div id="historyList"></div>
+            <button onclick="limparHistorico()" style="margin-top: 15px; background: #f44336;">🗑️ Limpar Histórico</button>
+        </div>
+    </div>
+
+    <!-- Modal Reset -->
+    <div id="resetConfirmModal" class="modal no-print">
+        <div class="modal-content modal-confirm">
+            <div class="icon">⚠️</div>
+            <h3 style="color: #f44336;">Resetar Gincana</h3>
+            <div class="message">
+                <strong>Tem certeza que deseja resetar toda a gincana?</strong><br>
+                Isso irá:
+            </div>
+            <div class="warning">
+                ❌ Apagar todas as turmas cadastradas<br>
+                ❌ Apagar todos os itens cadastrados<br>
+                ❌ Apagar todas as entregas registradas<br>
+                ❌ Apagar todo o histórico de ações
+            </div>
+            <div class="message" style="color: #f44336; font-weight: bold;">
+                Esta ação é irreversível!
+            </div>
+            <div class="btn-group">
+                <button class="btn-cancel" onclick="fecharConfirmacaoReset()">Cancelar</button>
+                <button class="btn-confirm-reset" onclick="resetarGincana()">🔄 Resetar Tudo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Restaurar Backup -->
+    <div id="restoreBackupModal" class="modal no-print">
+        <div class="modal-content">
+            <span class="close-modal" onclick="fecharRestaurarBackup()">&times;</span>
+            <h3>↩️ Restaurar Backup</h3>
+            <div id="backupList"></div>
+            <div style="margin-top: 15px;">
+                <button onclick="restaurarBackupArquivo()" style="background: #2196f3;">📁 Escolher Arquivo de Backup</button>
+                <input type="file" id="fileInput" accept=".json" style="display: none;" onchange="carregarBackupArquivo(event)">
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== JAVASCRIPT ========== -->
+    <script src="js/script.js"></script>
+</body>
+</html>
